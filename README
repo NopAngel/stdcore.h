@@ -1,0 +1,75 @@
+================================================================================
+            stdcore.h - The Absolute Zero System Library
+================================================================================
+
+A high-performance, standalone header-only library for Linux x86_64. 
+stdcore.h provides essential I/O and system functionality without depending 
+on libc, stdarg, or any external system headers.
+
+Every operation is implemented via Raw Syscalls and Compiler Built-ins.
+
+--------------------------------------------------------------------------------
+CORE PHILOSOPHY
+--------------------------------------------------------------------------------
+
+1. ZERO DEPENDENCIES: 
+   No #include <stdio.h>, <unistd.h>, or even <stdarg.h>. All types (size_t, 
+   va_list) and constants (SYS_WRITE, NULL) are defined manually.
+
+2. RAW SYSCALLS: 
+   Communication with the Linux Kernel is handled through inline assembly 
+   using the 'syscall' instruction for maximum performance and minimal bloat.
+
+3. BUFFERED I/O: 
+   Implements a 4KB internal buffer for STDOUT and STDERR, significantly 
+   reducing the number of context switches between User Mode and Kernel Mode.
+
+4. C-SYMBOLS COMPATIBILITY: 
+   Uses standard-compliant naming (printf, fprintf, stdout) to allow easy 
+   integration with existing C logic.
+
+--------------------------------------------------------------------------------
+TECHNICAL SPECIFICATIONS
+--------------------------------------------------------------------------------
+
+- Architecture: x86_64 Linux
+- Memory Footprint: Near zero (stack-based and static allocation only)
+- Buffer Size: 4096 bytes (Page aligned for efficiency)
+- Variadic Support: Handled via __builtin_va_list (Compiler intrinsic)
+
+--------------------------------------------------------------------------------
+AVAILABLE API
+--------------------------------------------------------------------------------
+
+void printf(const char *fmt, ...);
+    Formatted output to STDOUT. Supports %s, %d, %x, %c.
+
+void fprintf(STR_FILE *f, const char *fmt, ...);
+    Formatted output to a specific file stream.
+
+void io_putc(int c, STR_FILE *f);
+    Buffered character output.
+
+void io_flush(STR_FILE *f);
+    Manual buffer synchronization with the Kernel.
+
+ANSI Color Support (Extensions):
+    %R : Red      %G : Green    %B : Blue
+    %Y : Yellow   %C : Cyan     %0 : Reset
+
+--------------------------------------------------------------------------------
+QUICK START (NO-LIBC EXAMPLE)
+--------------------------------------------------------------------------------
+
+#include "stdcore.h"
+
+int main(void) {
+    printf("%G[SUCCESS]%0 stdcore.h is running!\n");
+    printf("Pointer Address: 0x%x\n", (unsigned long)&_stdout);
+    return 0;
+}
+
+--------------------------------------------------------------------------------
+LICENSE
+--------------------------------------------------------------------------------
+MIT License - Developed for low-level systems and kernel exploration.
