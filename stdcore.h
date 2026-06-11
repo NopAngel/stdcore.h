@@ -1,3 +1,10 @@
+/*
+ *  stdcore.h: a minimalist and 
+ *            compact alternative to stdio.h
+ *
+ *   by: <NopAngel>/angel¿
+ */
+
 #ifndef STDCORE_H
 #define STDCORE_H
 
@@ -15,11 +22,19 @@ typedef __builtin_va_list va_list;
 #define va_end(v)         __builtin_va_end(v)
 #define va_arg(v, t)     __builtin_va_arg(v, t)
 
+#define stdout (&_stdout)
+#define stderr (&_stderr)
+
+
 #define IO_BUF_SIZE 4096
+
+
+/*SYS DEFINES*/
 #define SYS_READ    0
 #define SYS_WRITE   1
 #define SYS_OPEN    2
 #define SYS_CLOSE   3
+
 
 typedef struct io_file {
     int fd;
@@ -27,6 +42,9 @@ typedef struct io_file {
     size_t pos;
 } STR_FILE;
 
+
+/* _syscall3: 
+ * makes the call to syscall 3 (SYS_CLOSE) */
 static inline long _syscall3(long num, long a1, long a2, long a3) {
     long ret;
     __asm__ __volatile__ (
@@ -41,9 +59,8 @@ static inline long _syscall3(long num, long a1, long a2, long a3) {
 static STR_FILE _stdout = { .fd = 1, .pos = 0 };
 static STR_FILE _stderr = { .fd = 2, .pos = 0 };
 
-#define stdout (&_stdout)
-#define stderr (&_stderr)
 
+/* _base_ */
 static inline void io_flush(STR_FILE *f) {
     if (f->pos > 0) {
         _syscall3(SYS_WRITE, f->fd, (long)f->buf, f->pos);
@@ -51,16 +68,22 @@ static inline void io_flush(STR_FILE *f) {
     }
 }
 
+
+/* _base_ */
 static inline void io_putc(int c, STR_FILE *f) {
     if (f->pos >= IO_BUF_SIZE) io_flush(f);
     f->buf[f->pos++] = (char)c;
 }
 
+
+/* _base_ */
 static void io_puts(STR_FILE *f, const char *s) {
     if (!s) s = "(null)";
     while (*s) io_putc(*s++, f);
 }
 
+/* vfprintf: 
+ * write formatted text directly into an output stream */
 static void vfprintf(STR_FILE *f, const char *fmt, va_list ap) {
     for (const char *p = fmt; *p; p++) {
         if (*p != '%') {
@@ -101,6 +124,8 @@ static void vfprintf(STR_FILE *f, const char *fmt, va_list ap) {
     io_flush(f);
 }
 
+/* printf: 
+ * show a message */
 static inline void printf(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
@@ -109,6 +134,6 @@ static inline void printf(const char *fmt, ...) {
 }
 
 #endif 
-/*
-LOL
+/* 
+end ...
 */
